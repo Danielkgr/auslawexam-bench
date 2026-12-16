@@ -225,14 +225,14 @@ def _filter_models(names: str | None, config: str | None = None) -> list:
     return out
 
 
-def _print_models(specs) -> None:
+def _print_models(specs, *, mock_only: bool = False) -> None:
     from .config import is_real
 
     for s in specs:
-        if is_real(s):
-            tag = "real"
-        elif s.runner == "mock":
+        if mock_only or s.runner == "mock":
             tag = "mock (explicit)"
+        elif is_real(s):
+            tag = "real"
         else:
             tag = "skip (no key)"
         extra = f"  [{s.base_url}]" if s.base_url else ""
@@ -316,7 +316,7 @@ def _run_pipeline(args: argparse.Namespace) -> str:
     print("== auslex run =======================================================")
     print(f"questions : {args.questions}  ({len(items)} items)")
     print("models    :")
-    _print_models(specs)
+    _print_models(specs, mock_only=args.mock_only)
     print(f"reps      : {args.reps}")
     print(f"out root  : {args.out_root}")
     print()
@@ -329,6 +329,7 @@ def _run_pipeline(args: argparse.Namespace) -> str:
         out_root=Path(args.out_root) / "runs",
         base_seed=args.seed,
         allow_mock_fallback=getattr(args, "mock", False),
+        mock_only=args.mock_only,
         concurrency=args.concurrency,
         max_retries=args.max_retries,
     )
@@ -349,12 +350,12 @@ def _run_pipeline(args: argparse.Namespace) -> str:
     out_root = Path(args.out_root)
     srep = score_run(rep.run_dir, items, out_root=out_root / "scores")
     print(f"scored: {srep.n_scored} completions -> {srep.scores_dir}")
-    print("  leaderboard (mean item score / fabricated-citation rate):")
+    print("  leaderboard (mean item score / unmatched citation rate):")
     for ms in srep.models:
         flag = " [mock]" if ms.is_mock else ""
         print(
             f"  - {ms.model:<7} score={ms.mean_item_score_100:5.1f}  "
-            f"fab={ms.fabricated_rate:.3f}  on_point={ms.on_point_rate:.3f}{flag}"
+            f"unmatched={ms.fabricated_rate:.3f}  on_point={ms.on_point_rate:.3f}{flag}"
         )
     print()
 
@@ -608,10 +609,16 @@ def _build_parser() -> argparse.ArgumentParser:
             default=2,
             help="extra attempts for rate limits, 5xx, and network errors",
         )
-        sp.add_argument(
+        mock_mode = sp.add_mutually_exclusive_group()
+        mock_mode.add_argument(
             "--mock",
             action="store_true",
-            help="allow mock fallback for slots without API keys (offline testing only)",
+            help="allow mock fallback for unavailable slots",
+        )
+        mock_mode.add_argument(
+            "--mock-only",
+            action="store_true",
+            help="use seeded mocks for every selected slot without calling model endpoints",
         )
         if with_pipeline:
             sp.add_argument("--no-score", action="store_true")

@@ -79,13 +79,13 @@ def _leaderboard_table(report: dict[str, Any]) -> str:
             f"<td class='num'>{m['n_questions']}</td></tr>"
         )
     return (
-        "<h2>Item score (0&ndash;100) &amp; fabricated-citation rate</h2>"
+        "<h2>Item scores and citation matches</h2>"
         "<table><thead><tr><th>#</th><th>Model</th>"
         "<th class='num'>Mean score (95% CI)</th>"
-        "<th class='num'>Fabricated rate (95% CI)</th><th class='num'>Q</th></tr></thead>"
+        "<th class='num'>Unmatched citation rate (95% CI)</th><th class='num'>Q</th></tr></thead>"
         "<tbody>" + "".join(rows) + "</tbody></table>"
-        "<p class='muted'>Lower fabricated-citation rate is better; the headline metric "
-        "for a legal benchmark is the tendency to invent authority.</p>"
+        "<p class='muted'>The unmatched rate is the share of extracted references the authority "
+        "corpus could not confirm. Some unmatched references are genuine authorities.</p>"
     )
 
 

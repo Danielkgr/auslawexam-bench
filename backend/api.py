@@ -270,8 +270,7 @@ async def create_run(cfg: RunConfig) -> dict[str, str]:
 
     items = read_jsonl(DEFAULT_QUESTIONS)
 
-    # Apply key env vars.
-    saved = _apply_keys_to_env(cfg)
+    saved = {} if cfg.mock_only else _apply_keys_to_env(cfg)
     try:
         specs = load_models()
         wanted = [s for s in specs if s.name in cfg.models]
@@ -285,6 +284,7 @@ async def create_run(cfg: RunConfig) -> dict[str, str]:
             run_id=cfg.run_id,
             out_root=_runs_root(),
             base_seed=cfg.base_seed,
+            mock_only=cfg.mock_only,
         )
         run_id = run_manager.start_run(run_cfg)
         return {"run_id": run_id}

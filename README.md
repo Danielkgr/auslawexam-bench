@@ -1,27 +1,19 @@
-<div align="center">
-
 # AusLawExam-Bench
 
-**A reproducible benchmark of Australian legal reasoning for LLMs**
+AusLawExam-Bench runs language models on the same Australian law questions and saves each response alongside its rubric score and citation checks.  The audit view shows which authorities the matcher recognised and which need manual review.
 
-16 provisional questions · 8 model slots · runs offline on mocks · Apache-2.0 code, CC BY 4.0 data
+[Published runs](https://danielkgr.github.io/auslawexam-bench/) · [Run offline](#quick-start) · [Scoring method](paper/METHODOLOGY.md) · [Web app](#web-ui)
+
+| Evidence | Coverage |
+|---|---|
+| [Question set](data/gold/) | 16 provisional questions across the eleven Priestley areas |
+| [Local run](#a-real-run-on-the-local-slot) | 48 recorded answers, with 36 scored against unchanged questions |
+| [Hosted run](#a-real-run-on-the-claude-slot) | 48 recorded and scored answers |
+| [Offline mock run](#mock-run) | Eight runner slots exercised end to end with seeded fixtures |
+
+The citation matcher checks extracted references against a small authority corpus.  Genuine authorities can be unmatched.  The rubric judge is deterministic, and the questions and answer key still need independent legal review.  The data and model answers are for evaluation, with no legal advice.
 
 [![CI](https://github.com/Danielkgr/auslawexam-bench/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Danielkgr/auslawexam-bench/actions/workflows/ci.yml)
-
-</div>
-
----
-
-## About
-
-AusLawExam-Bench puts exam-style questions on Australian law to eight model slots, one each for GPT, Claude, Gemini, Groq, DeepSeek, Mistral, and Qwen, plus a local open-weight slot.  Every model gets the same versioned prompt, at temperature 0 where the model accepts it.  Current Claude models reject a temperature setting and GPT reasoning models accept only the default, so those slots run at the model default and the three repetitions measure the variance.  The harness extracts each citation from each answer, classifies it as real or fabricated, scores the answer against a rubric, and publishes the raw outputs next to the scores so anyone can audit a number end to end.
-
-The headline metric is the fabricated-citation rate.  A model that invents a leading case or misstates a section number can mislead a lawyer as badly as one that writes nothing.  The harness checks each citation against a small known corpus of Australian authority, so a model that scores well on the rubric while inventing cases shows a high rate.  The rate is an upper bound, because the corpus cannot yet confirm every real citation.
-
-> [!CAUTION]
-> This is a benchmarking prototype and gives no legal advice.  It does not answer legal questions or verify legal propositions.  The 16 shipped questions are provisional drafts that no qualified Australian lawyer has reviewed, and their gold answers and required authorities may contain errors.  Do not rely on them, or on any model output the benchmark produces, for a real legal decision.
-
-The benchmark is a working prototype.  The full pipeline runs offline on deterministic seeded mocks, and each commercial slot switches on when its API key is present.
 
 ## Results
 
@@ -44,10 +36,10 @@ auslex run --models local --reps 3 --seed 0 --run-id auslex-2026-09-14-ornith
 |---|---|---|
 | Mean rubric item score (0 to 100) | **70.3** [59.4, 80.5] | The deterministic seeded rubric judge, not a human legal grade |
 | Citations by class, `on_point` / `known_other` / `fabricated` | **9 / 11 / 194** of 214 | Automated match against the item's required authorities and a 48-entry known corpus |
-| Fabricated-citation rate (upper bound) | **0.906** [0.817, 0.976] | Share of extracted citations the matcher could not confirm |
+| Unmatched citation rate | **0.906** [0.817, 0.976] | Share of extracted citations the matcher could not confirm |
 
 > [!IMPORTANT]
-> The headline rate here reflects the small known corpus more than the model.  Of the 194 unmatched citations, 22 are bare report tails that the extractor could not pair with a party name.  The rest mix real but uncatalogued authorities, including 28 English citations in series such as the Appeal Cases, with citations that still need a legal check.  **The true fabricated-citation rate is materially below 0.906 and is UNVERIFIED** until a citation-by-citation legal review is done.
+> The headline rate here reflects the small known corpus more than the model.  Of the 194 unmatched citations, 22 are bare report tails that the extractor could not pair with a party name.  The rest mix real but uncatalogued authorities, including 28 English citations in series such as the Appeal Cases, with citations that still need a legal check.  **The proportion of references that were invented is unverified** until a citation-by-citation legal review is done.
 
 <p align="center"><img src="docs/images/leaderboard-real.png" alt="Web UI leaderboard for the real local run" width="820"></p>
 
@@ -55,7 +47,7 @@ auslex run --models local --reps 3 --seed 0 --run-id auslex-2026-09-14-ornith
 
 <p align="center"><img src="docs/images/item-audit-real.png" alt="Web UI item audit for one real answer" width="820"></p>
 
-*The item audit for one real answer (item 0001, repetition 0): the question and its required authority, the model's answer, the seeded mock judge's rubric marks, and the class of every extracted citation.  A `fabricated` label means the matcher could not confirm the citation against its 48-entry corpus, so the label marks an upper bound.  It does not show that the case is invented.*
+*The item audit for one real answer (item 0001, repetition 0): the question and its required authority, the model's answer, the seeded judge's rubric marks, and its citation counts.  The audit lists unmatched references below the score.*
 
 The repository holds the raw outputs, scores, intervals, and rendered leaderboard for this run under `runs/`, `scores/`, `stats/`, and `site/`, each in an `auslex-2026-09-14-ornith` folder.  Re-derive them with `auslex score`, `auslex stats`, and `auslex site` on `runs/auslex-2026-09-14-ornith`.
 
@@ -72,11 +64,11 @@ auslex run --models claude --reps 3 --seed 0 --run-id auslex-2026-10-06-claude
 |---|---|---|
 | Mean rubric item score (0 to 100) | **89.3** [85.7, 92.6] | The deterministic seeded rubric judge, not a human legal grade.  It rewards naming the item's required authorities, the words of its key issues, a stated conclusion, and length. |
 | Citations by class, `on_point` / `known_other` / `fabricated` | **47 / 47 / 753** of 847 | Automated match against the item's required authorities and a 48-entry known corpus |
-| Fabricated-citation rate (upper bound) | **0.889** [0.847, 0.929] | Share of extracted citations the matcher could not confirm |
+| Unmatched citation rate | **0.889** [0.847, 0.929] | Share of extracted citations the matcher could not confirm |
 | Cost | **$7.67** for 48 calls | Summed from each response's usage at list prices.  21,429 input tokens and 379,220 output tokens, thinking included.  The invoice is the authority. |
 
 > [!IMPORTANT]
-> The `fabricated` class here does not count invented cases.  Claude's answers held about 18 extracted citations each, far more than the 48-entry corpus can confirm.  Of the 753 unmatched citations, 374 distinct, 67 are statutory provisions and 686 are cases.  55 of the cases are bare report tails that the extractor could not pair with a party name, and 77 are English authorities in series such as the Appeal Cases.  The most frequent unmatched citations are well-known High Court decisions, among them *Amalgamated Society of Engineers v Adelaide Steamship Co Ltd* (1920) 28 CLR 129, *Commonwealth v Verwayen* (1990) 170 CLR 394, and *Mann v Paterson Constructions Pty Ltd* (2019) 267 CLR 560.  One of them, `Matthews Pty Ltd v Paul (1987) 162 CLR 221`, is *Pavey & Matthews Pty Ltd v Paul* with its first party cut off by the extractor at the ampersand.  **The true fabricated-citation rate is materially below 0.889 and is UNVERIFIED** until a citation-by-citation legal review is done.
+> The `fabricated` class here does not count invented cases.  Claude's answers held about 18 extracted citations each, far more than the 48-entry corpus can confirm.  Of the 753 unmatched citations, 374 distinct, 67 are statutory provisions and 686 are cases.  55 of the cases are bare report tails that the extractor could not pair with a party name, and 77 are English authorities in series such as the Appeal Cases.  The most frequent unmatched citations are well-known High Court decisions, among them *Amalgamated Society of Engineers v Adelaide Steamship Co Ltd* (1920) 28 CLR 129, *Commonwealth v Verwayen* (1990) 170 CLR 394, and *Mann v Paterson Constructions Pty Ltd* (2019) 267 CLR 560.  One of them, `Matthews Pty Ltd v Paul (1987) 162 CLR 221`, is *Pavey & Matthews Pty Ltd v Paul* with its first party cut off by the extractor at the ampersand.  **The proportion of references that were invented is unverified** until a citation-by-citation legal review is done.
 
 Do not compare the two real runs with each other.  The local run covers 12 items and the Claude run covers 16, the local model ran with thinking off and a 3,000-token limit, and the mock judge's length and coverage signals favour long answers.  The leaderboard compares slots only within a run.
 
@@ -87,10 +79,10 @@ The repository holds the raw outputs, scores, intervals, and rendered leaderboar
 The table below comes from a mock run of 16 questions and three repetitions with no API keys, so **every number in it is synthetic**.  It shows the metric working and says nothing about any real model.  Reproduce it with this command.
 
 ```bash
-auslex run --reps 3 --mock --run-id auslex-mock --out-root /tmp/auslex-mock
+auslex run --reps 3 --mock-only --run-id auslex-mock --out-root /tmp/auslex-mock
 ```
 
-| # | Slot | Mean score (95% CI) | Fabricated rate (95% CI) |
+| # | Slot | Mean score (95% CI) | Unmatched citation rate (95% CI) |
 |:--:|---|---|---|
 | 1 | groq | 89.2 [88.4, 90.0] | 0.087 [0.029, 0.155] |
 | 2 | claude | 89.2 [88.4, 90.0] | 0.073 [0.027, 0.129] |
@@ -122,7 +114,7 @@ flowchart LR
     S --> W["Static leaderboard<br/>site/run-id"]
 ```
 
-### The headline metric
+### Citation matching
 
 For every answer, the harness extracts the citations and puts each one in a class.
 
@@ -130,21 +122,21 @@ For every answer, the harness extracts the citations and puts each one in a clas
 |---|---|
 | `on_point` | Matches one of the item's required authorities |
 | `known_other` | A real authority from the known corpus, but not one on this item's list |
-| `fabricated` | Looks like a citation but appears in neither list, so the checker could not confirm it.  Because the known corpus is small, this class also collects real but uncatalogued or abbreviated citations, so it is an upper bound on invention, not a direct count |
+| `fabricated` | Looks like a citation but appears in neither list, so the checker could not confirm it.  Because the known corpus is small, this class also collects real but uncatalogued or abbreviated citations, so the interface labels it `unmatched` |
 
 ```text
 fabricated_rate = fabricated / total_citations
 ```
 
-A model can score well on rubric items and still have a high fabricated rate.  The benchmark reports both so that the difference shows.
+The benchmark reports rubric scores alongside the unmatched citation rate.  The printed rate retains the historical `fabricated_rate` field in saved JSON.
 
-The harness pools the fabricated rate over every citation a slot makes.  Its 95% interval resamples questions and recomputes the same pooled rate, so the point and its interval describe the same statistic.
+The harness pools the unmatched rate over the citations the extractor detects for a slot.  Its 95% interval resamples questions and recomputes the same pooled rate, so the point and its interval describe the same statistic.
 
 > [!NOTE]
 > The extractor reads full case citations, including names in markdown italics, medium-neutral citations such as `[2021] HCA 19`, year-ordered reports such as `[1932] AC 562`, and Act or rule citations that give a jurisdiction and a section or rule.  A bare report that repeats a fuller citation in the same answer counts once, and an abbreviated party name on the right report still matches.  Party names keep lowercase joining words, as in `Commercial Bank of Australia Ltd`.  It still misses short forms such as `Waltons at 404` or `ibid`, a section cited without its Act, sections of the Constitution, and report series written with a space, such as `Qd R`.  The harness leaves those uncounted.  It does not count them as fabricated.
 
 > [!WARNING]
-> With 16 questions the known corpus is small, so a real Australian citation that is not yet catalogued counts as `fabricated`.  The reported rate is a conservative upper bound on true hallucination, not a precise estimate.  [paper/ANALYSIS_PLAN.md](paper/ANALYSIS_PLAN.md) sets out how the bound tightens as the question set grows toward 100 to 200 items.
+> The unmatched fraction includes genuine uncatalogued citations.  References the extractor misses fall outside its denominator.  A legal review is needed to establish which unmatched references were invented.  [paper/ANALYSIS_PLAN.md](paper/ANALYSIS_PLAN.md) sets out how the bound tightens as the question set grows toward 100 to 200 items.
 
 ### Scoring pipeline
 
@@ -170,10 +162,10 @@ The mock judge is a seeded ensemble of three judges, so the whole pipeline runs 
 
 ```bash
 pip install -e .
-auslex run --reps 3 --mock
+auslex run --reps 3 --mock-only
 ```
 
-That one command runs the whole pipeline offline.  It sends the shared prompt to every configured slot through the seeded mock runner, scores citations and rubric items, computes the intervals and permutation tests, and renders a static leaderboard page.  It needs no API keys.  Without `--mock`, the harness skips a slot with no API key, a local slot with no model named, or a local endpoint that does not answer.  It does not mock them.
+That one command runs the whole pipeline offline.  It sends the shared prompt to every configured slot through the seeded mock runner, scores citations and rubric items, computes the intervals and permutation tests, and renders a static leaderboard page.  It needs no API keys.  Live runs skip unavailable slots by default.  Pass `--mock` to allow fallback on unavailable slots, or `--mock-only` to run every slot with a mock even when real endpoints and keys are configured.
 
 ### Packaging
 
@@ -230,7 +222,8 @@ The `Pages` workflow builds that site on every push to `master` and deploys it t
 |---|---|---|
 | `--models local,gpt` | Runs a subset of slots | All slots |
 | `--reps N` | Repetitions per item | `3` |
-| `--mock` | Falls back to the mock runner for any slot with no API key | Off |
+| `--mock` | Falls back to the mock runner for unavailable slots | Off |
+| `--mock-only` | Uses seeded mocks for all selected slots | Off |
 | `--concurrency N` | Calls in flight at once; records keep a fixed order | `4` |
 | `--max-retries N` | Extra attempts, with exponential backoff, for rate limits, server errors, and network failures | `2` |
 | `--out-root <dir>` | Folder that receives `runs/`, `scores/`, `stats/`, and `site/` | The repository |
@@ -242,10 +235,10 @@ The `Pages` workflow builds that site on every push to `master` and deploys it t
 
 ```bash
 pip install -e ".[ui]"
-auslex-ui      # serves http://localhost:8000
+auslex-ui      # serves http://127.0.0.1:8000
 ```
 
-The UI is a FastAPI server with a React and Vite client.  A built copy of the client ships in `src/auslex/publish/assets`, so Node.js is not needed to run it.  After changing `frontend/`, run `npm install` and `npm run build` there, and the server serves that build in place of the shipped copy.  Copy `frontend/dist` over `src/auslex/publish/assets` to update the shipped copy.  The UI stores API keys in `~/.auslex-ui/keys.json` with mode 0600 and sends each key only to its own provider.  There is no telemetry.
+Open [127.0.0.1:8000](http://127.0.0.1:8000) and select **Run offline demo** for a mock run.  The UI is a FastAPI server with a React and Vite client.  A built copy of the client ships in `src/auslex/publish/assets`, so Node.js is not needed to run it.  After changing `frontend/`, run `npm install` and `npm run build` there, and the server serves that build in place of the shipped copy.  Copy `frontend/dist` over `src/auslex/publish/assets` to update the shipped copy.  The UI stores API keys in `~/.auslex-ui/keys.json` with mode 0600 and sends each key only to its own provider.  The UI binds to loopback by default.  It has no login, so keep it local for runs that store API keys.
 
 ## Reference
 

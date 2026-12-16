@@ -151,8 +151,8 @@ export default function ItemAudit({ runId, models, selectedItem, selectedModel, 
               <div className="text-xl font-bold font-mono text-gray-900 dark:text-white">{active.item_score_100.toFixed(1)}<span className="text-sm text-gray-400">/100</span></div>
             </div>
             <div className="bg-gray-50 dark:bg-slate-700/50 rounded-lg p-3">
-              <div className="text-xs text-gray-500 dark:text-slate-400 mb-1">Fabricated rate</div>
-              <div className={`text-xl font-bold font-mono ${active.fabricated_rate > 0.1 ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}`}>
+              <div className="text-xs text-gray-500 dark:text-slate-400 mb-1">Unmatched citation rate</div>
+              <div className="text-xl font-bold font-mono text-gray-900 dark:text-white">
                 {active.fabricated_rate.toFixed(3)}
               </div>
             </div>
@@ -188,15 +188,18 @@ export default function ItemAudit({ runId, models, selectedItem, selectedModel, 
           {active.citations.length > 0 ? (
             <div className="mt-4">
               <div className="text-xs font-medium text-gray-500 dark:text-slate-400 mb-2">Citation audit</div>
+              <p className="mb-2 text-xs text-gray-600 dark:text-slate-300">
+                Unmatched references may be genuine authorities outside the comparison corpus.
+              </p>
               <div className="space-y-1">
                 {active.citations.map((c, i) => (
                   <div key={i} className="flex items-start gap-3 text-xs py-1.5 border-b border-gray-50 dark:border-slate-700/50 last:border-0">
                     <span className={`px-1.5 py-0.5 rounded text-xs font-medium shrink-0 ${
                       c.classification === 'on_point' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
                       : c.classification === 'known_other' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400'
-                      : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400'
+                      : 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400'
                     }`}>
-                      {c.classification}
+                      {c.classification === 'fabricated' ? 'unmatched' : c.classification.replace('_', ' ')}
                     </span>
                     <span className="text-gray-500 dark:text-slate-500 w-16 shrink-0">{c.kind}</span>
                     <code className="font-mono text-gray-700 dark:text-slate-200 flex-1 overflow-x-auto">{c.raw}</code>

@@ -32,7 +32,7 @@ export default function LocalProbe({ probe }: Props) {
             <span className="text-sm text-amber-700 dark:text-amber-400 font-medium">Endpoint not reachable</span>
           </div>
           <p className="text-xs text-gray-500 dark:text-slate-400 mb-2">
-            The local OpenAI-compatible endpoint is down. All runs will use the seeded mock for the local slot.
+            The local OpenAI-compatible endpoint is unavailable. Live runs skip the local slot until it is reachable.
           </p>
           {probe.error && (
             <code className="text-xs text-red-500 font-mono">{probe.error}</code>

@@ -71,6 +71,8 @@ export default function App() {
     setError(null)
     try {
       const { run_id } = await api.createRun(cfg)
+      setReport(null)
+      setRunStatus(null)
       setCurrentRunId(run_id)
       setActiveTab('results')
       // Poll status
@@ -109,6 +111,8 @@ export default function App() {
   }
 
   const openRun = (runId: string) => {
+    setReport(null)
+    setRunStatus(null)
     setCurrentRunId(runId)
     refreshReport(runId)
     setActiveTab('results')
@@ -170,7 +174,7 @@ export default function App() {
                 localProbe={localProbe}
                 onLaunch={launchRun}
                 loading={loading}
-                onRunDemo={() => launchRun({ models: ['gpt', 'claude', 'gemini', 'local'], n_reps: 3, base_seed: 0 })}
+                onRunDemo={() => launchRun({ models: ['gpt', 'claude', 'gemini', 'local'], n_reps: 3, base_seed: 0, mock_only: true })}
               />
             </div>
             <div className="space-y-6">
@@ -184,7 +188,7 @@ export default function App() {
                       <span className="font-medium text-gray-700 dark:text-slate-200">{s.name}</span>
                       <span className="text-gray-400 dark:text-slate-500 text-xs">{s.model}</span>
                       <span className={`ml-auto text-xs px-1.5 py-0.5 rounded ${s.is_mock ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400' : 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'}`}>
-                        {s.is_mock ? 'MOCK' : 'REAL'}
+                        {s.is_mock ? 'UNAVAILABLE' : 'CONFIGURED'}
                       </span>
                     </div>
                   ))}

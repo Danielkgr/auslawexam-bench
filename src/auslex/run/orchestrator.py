@@ -99,6 +99,7 @@ class RunConfig:
     priestley_filter: str | None = None
     jurisdiction_filter: str | None = None
     difficulty_filter: str | None = None
+    mock_only: bool = False
 
 
 @dataclass
@@ -161,7 +162,11 @@ def run(cfg: RunConfig) -> RunReport:
     for spec in cfg.models:
         try:
             fallback = False
-            runner = get_runner(spec, allow_mock_fallback=cfg.allow_mock_fallback)
+            runner = (
+                MockRunner(spec)
+                if cfg.mock_only
+                else get_runner(spec, allow_mock_fallback=cfg.allow_mock_fallback)
+            )
             if isinstance(runner, LocalRunner) and not probe_local(spec.base_url or ""):
                 if cfg.allow_mock_fallback:
                     fallback = True

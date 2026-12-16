@@ -44,7 +44,7 @@ export default function CredentialsPanel({ onRefresh }: { onRefresh: () => void 
     <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 p-6">
       <h2 className="text-base font-semibold text-gray-900 dark:text-white mb-4">API Credentials</h2>
       <p className="text-sm text-gray-500 dark:text-slate-400 mb-5">
-        Keys are stored locally only (never sent to third parties or logged). Leave blank to run a slot as a seeded mock.
+        Keys are stored locally and used to authenticate requests to their providers. Use the demo to run seeded mocks.
       </p>
 
       <div className="space-y-4">

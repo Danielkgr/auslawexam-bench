@@ -186,6 +186,37 @@ class TestRuns:
         assert runs[0]["models"] == ["gpt", "local"]
         assert runs[0]["n_reps"] == 2
 
+    def test_mock_only_run_uses_mocks_with_a_configured_key(self, client, monkeypatch):
+        from threading import Event
+
+        completed = Event()
+        worker = backend.api.run_manager._run_worker
+
+        def tracked_worker(cfg):
+            try:
+                worker(cfg)
+            finally:
+                completed.set()
+
+        monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+        monkeypatch.setattr(backend.api.run_manager, "_run_worker", tracked_worker)
+
+        def unexpected_live_runner(*args, **kwargs):
+            raise AssertionError("mock-only mode selected a live runner")
+
+        monkeypatch.setattr("auslex.run.orchestrator.get_runner", unexpected_live_runner)
+        response = client.post(
+            "/api/runs",
+            json={"models": ["gpt"], "n_reps": 1, "mock_only": True},
+        )
+        assert response.status_code == 201
+        assert completed.wait(timeout=5)
+        run_id = response.json()["run_id"]
+        status = client.get(f"/api/runs/{run_id}/status").json()
+        assert status["status"] == "done"
+        assert status["n_ok"] == 1
+        assert status["models"][0]["is_mock"] is True
+
     def test_run_status(self, client, tmp_path):
         r = client.post("/api/runs", json={"models": ["gpt"], "n_reps": 1, "base_seed": 0})
         run_id = r.json()["run_id"]

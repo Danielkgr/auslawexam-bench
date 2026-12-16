@@ -11,7 +11,7 @@ def main(argv: list[str] | None = None) -> int:
         description="Start the AusLawExam-Bench Evaluator web UI.",
     )
     parser.add_argument("--port", type=int, default=8000, help="Port to serve on (default: 8000)")
-    parser.add_argument("--host", default="0.0.0.0", help="Host to bind to (default: 0.0.0.0)")
+    parser.add_argument("--host", default="127.0.0.1", help="Host to bind to (default: 127.0.0.1)")
     parser.add_argument("--reload", action="store_true", help="Enable auto-reload (development)")
     args = parser.parse_args(argv)
 

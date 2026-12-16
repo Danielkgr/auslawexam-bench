@@ -165,7 +165,7 @@ def build_report(
         "method": {
             "ci": (
                 f"percentile bootstrap, n_boot={n_boot}, resampling questions; the "
-                "fabricated rate is the pooled ratio, recomputed on each resample"
+                "unmatched citation rate is the pooled ratio, recomputed on each resample"
             ),
             "comparison": f"paired permutation (sign-flip), n_perm={n_perm}, two-sided, seeded",
             "seed": seed,
@@ -188,7 +188,7 @@ def render_markdown(report: dict[str, Any]) -> str:
         "",
         "## Leaderboard (item score 0 to 100, with 95% CI)",
         "",
-        "| Model | Mean score (95% CI) | Fabricated-citation rate (95% CI) | Questions |",
+        "| Model | Mean score (95% CI) | Unmatched citation rate (95% CI) | Questions |",
         "|---|---|---|---|",
     ]
     for m in report["models"]:

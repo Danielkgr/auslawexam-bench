@@ -15,6 +15,10 @@ export default function Leaderboard({ report, onOpenAudit }: Props) {
           <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">
             {report.n_models} models · {report.n_questions_total} questions · Bootstrap 95% CI · Paired permutation tests
           </p>
+          <p className="text-sm text-gray-600 dark:text-slate-300 mt-2">
+            Unmatched citations are extracted references the authority corpus could not confirm.
+            Some unmatched references are genuine authorities.
+          </p>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -23,7 +27,7 @@ export default function Leaderboard({ report, onOpenAudit }: Props) {
                 <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-slate-400">#</th>
                 <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-slate-400">Model</th>
                 <th className="px-4 py-2 text-right text-xs font-medium text-gray-500 dark:text-slate-400">Mean score (95% CI)</th>
-                <th className="px-4 py-2 text-right text-xs font-medium text-gray-500 dark:text-slate-400">Fabricated rate (95% CI)</th>
+                <th className="px-4 py-2 text-right text-xs font-medium text-gray-500 dark:text-slate-400">Unmatched citation rate (95% CI)</th>
                 <th className="px-4 py-2 text-right text-xs font-medium text-gray-500 dark:text-slate-400">Q</th>
               </tr>
             </thead>
@@ -56,9 +60,7 @@ export default function Leaderboard({ report, onOpenAudit }: Props) {
                     </span>
                   </td>
                   <td className="px-4 py-3 text-right font-mono text-xs">
-                    <span className={m.fabricated_rate.point > 0.1 ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}>
-                      {m.fabricated_rate.point.toFixed(3)}
-                    </span>
+                    {m.fabricated_rate.point.toFixed(3)}
                     <span className="text-gray-400 dark:text-slate-500">
                       [{m.fabricated_rate.ci95[0].toFixed(3)}, {m.fabricated_rate.ci95[1].toFixed(3)}]
                     </span>

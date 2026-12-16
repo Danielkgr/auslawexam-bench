@@ -31,7 +31,10 @@ def test_pages_publish_the_real_run_and_skip_mock_runs(tmp_path):
     assert build_pages(root, out) == [REAL]
     index = (out / "index.html").read_text()
     assert REAL in index and "mock-run" not in index
-    assert (out / REAL / "index.html").exists()
+    assert "Unmatched citation rate" in index
+    leaderboard = (out / REAL / "index.html").read_text()
+    assert "Some unmatched references are genuine authorities" in leaderboard
+    assert "Unmatched citation rate (95% CI)" in leaderboard
     assert not (out / "mock-run").exists()
 
 

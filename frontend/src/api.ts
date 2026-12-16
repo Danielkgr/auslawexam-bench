@@ -44,6 +44,7 @@ export interface RunConfig {
   models: string[]
   n_reps: number
   base_seed: number
+  mock_only?: boolean
   question_filter?: string
   priestley_filter?: string
   jurisdiction_filter?: string

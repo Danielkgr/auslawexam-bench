@@ -47,6 +47,7 @@ class RunConfig(BaseModel):
     models: list[str] = Field(default_factory=lambda: ["gpt", "claude", "gemini", "local"])
     n_reps: int = Field(default=3, ge=1, le=20)
     base_seed: int = Field(default=0, ge=0)
+    mock_only: bool = False
     run_id: str | None = None  # optional explicit run id (auto-generated if omitted)
     question_filter: str | None = None  # comma-separated question IDs
     priestley_filter: str | None = None  # comma-separated area names

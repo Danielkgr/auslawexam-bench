@@ -104,7 +104,7 @@ class RunManager:
                 "anthropic": "ANTHROPIC_API_KEY",
                 "google": "GOOGLE_API_KEY",
             }
-            for provider, env_var in key_map.items():
+            for provider, env_var in () if cfg.mock_only else key_map.items():
                 val = _get_stored_key(provider)
                 if val and val != os.environ.get(env_var):
                     saved_env[env_var] = os.environ.get(env_var, "")

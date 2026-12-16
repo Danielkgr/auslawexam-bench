@@ -17,15 +17,15 @@ from ..stats.report import build_report, load_scored
 from .site import publish_site
 
 _INDEX = """<!DOCTYPE html>
-<html lang="en">
+<html lang="en-AU">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AusLawExam-Bench</title>
 <style>
   :root {{ color-scheme: light dark; }}
-  body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
-         sans-serif; margin: 0; padding: 2rem; max-width: 960px; line-height: 1.5; }}
+  body {{ margin-inline: auto; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
+         sans-serif; padding: clamp(1rem, 4vw, 2rem); max-width: 960px; line-height: 1.5; }}
   table {{ border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: .92rem; }}
   th, td {{ border: 1px solid #8885; padding: .45rem .6rem; text-align: left; }}
   th {{ background: #8881; }}
@@ -35,18 +35,18 @@ _INDEX = """<!DOCTYPE html>
 </head>
 <body>
 <h1>AusLawExam-Bench</h1>
-<p>A reproducible benchmark of Australian legal reasoning for LLMs, scored on how often a
-model invents a citation.  This site shows committed runs of real models only; mock runs are
-never published here.  The 16 questions are provisional and not yet reviewed by a lawyer, and
-the fabricated rate is an upper bound, because a real citation missing from the small known
-corpus is counted as unconfirmed.</p>
+<p>Recorded model runs on a provisional Australian law question set.  Mean scores come from a
+seeded rubric judge.  An unmatched citation is an extracted reference the small authority
+corpus could not confirm.  Some unmatched references are genuine authorities.</p>
+<div style="overflow-x: auto">
 <table>
 <thead><tr><th>Run</th><th>Models</th><th class="num">Questions</th>
-<th class="num">Mean score</th><th class="num">Fabricated rate (upper bound)</th></tr></thead>
+<th class="num">Mean score</th><th class="num">Unmatched citation rate</th></tr></thead>
 <tbody>
 {rows}
 </tbody>
 </table>
+</div>
 <p class="muted">Source, raw outputs, and method:
 <a href="https://github.com/Danielkgr/auslawexam-bench">github.com/Danielkgr/auslawexam-bench</a>.</p>
 </body>
